@@ -8,16 +8,15 @@ documentation](https://godoc.org/github.com/zamicol/json5) for usage information
 
 ## Tests
 
-Root module tests have no third-party dependencies:
+Run tests and vet in both the root module and the nested `jstest` module:
 
 ```
-go test ./...
+./test.sh
 ```
 
-JavaScript comparison tests live in the nested `jstest` module, which depends on
-[otto](https://github.com/robertkrimen/otto):
-
-```
-cd jstest && go test ./...
-```
+`go test ./...` at the repository root also runs the `jstest` suite through
+`TestJstestModule`. The JavaScript comparison tests live in `jstest` because
+they depend on [otto](https://github.com/robertkrimen/otto); that nested module
+keeps otto out of the root `go.mod`. Use `./test.sh` so `go vet` covers both
+modules as well.
 

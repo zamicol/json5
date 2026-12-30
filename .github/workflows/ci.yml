@@ -17,12 +17,4 @@ jobs:
           go-version: ${{ matrix.go-version }}
 
       - name: Test
-        run: |
-          go test -v ./...
-          go vet ./...
-
-      - name: Test jstest
-        working-directory: jstest
-        run: |
-          go test -v ./...
-          go vet ./...
+        run: ./test.sh -v
