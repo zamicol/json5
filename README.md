@@ -5,3 +5,18 @@
 This is a Go package that implements decoding of
 [JSON5](https://github.com/json5/json5). See [the
 documentation](https://godoc.org/github.com/zamicol/json5) for usage information.
+
+## Tests
+
+Run tests and vet in both the root module and the nested `jstest` module:
+
+```
+./test.sh
+```
+
+`go test ./...` at the repository root also runs the `jstest` suite through
+`TestJstestModule`. The JavaScript comparison tests live in `jstest` because
+they depend on [otto](https://github.com/robertkrimen/otto); that nested module
+keeps otto out of the root `go.mod`. Use `./test.sh` so `go vet` covers both
+modules as well.
+

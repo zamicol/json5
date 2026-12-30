@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Run tests and vet in the root module and the nested jstest module.
+set -euo pipefail
+cd "$(dirname "$0")"
+
+go test "$@" ./...
+go vet ./...
+
+(
+	cd jstest
+	go test "$@" ./...
+	go vet ./...
+)

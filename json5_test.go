@@ -2,14 +2,11 @@ package json5
 
 import (
 	"encoding/json"
-	"io/ioutil"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
-
-	"github.com/kylelemons/godebug/pretty"
-	"github.com/robertkrimen/otto"
 )
 
 // ErrorSpec is a JSON5 test-suite description of a parse failure.
@@ -51,7 +48,7 @@ func TestJSON5Decode(t *testing.T) {
 			return nil
 		}
 
-		data, err := ioutil.ReadFile(path)
+		data, err := os.ReadFile(path)
 		if err != nil {
 			t.Errorf("error reading file: %s", err)
 			return nil
@@ -64,18 +61,6 @@ func TestJSON5Decode(t *testing.T) {
 		parseJSON := func() (interface{}, error) {
 			var res interface{}
 			return res, json.Unmarshal(data, &res)
-		}
-		parseES5 := func() (interface{}, error) {
-			vm := otto.New()
-			_, err := vm.Run("x=" + string(data))
-			if err != nil {
-				return nil, err
-			}
-			v, err := vm.Get("x")
-			if err != nil {
-				return nil, err
-			}
-			return v.Export()
 		}
 
 		t.Logf("file: %s", path)
@@ -91,8 +76,8 @@ func TestJSON5Decode(t *testing.T) {
 				t.Errorf("unexpected error from json5 decoder: %s", err)
 				return nil
 			}
-			if diff := pretty.Compare(jd, j5d); diff != "" {
-				t.Errorf("data is not equal\n%s", diff)
+			if !reflect.DeepEqual(jd, j5d) {
+				t.Errorf("data is not equal\njson:  %#v\njson5: %#v", jd, j5d)
 				return nil
 			}
 		case ".json5":
@@ -100,27 +85,13 @@ func TestJSON5Decode(t *testing.T) {
 				t.Errorf("expected JSON parsing to fail")
 				return nil
 			}
-			es5d, err := parseES5()
-			if err != nil {
-				t.Errorf("unexpected error from ES5 decoder: %s", err)
-				return nil
-			}
-			j5d, err := parseJSON5()
-			if err != nil {
+			if _, err := parseJSON5(); err != nil {
 				t.Errorf("unexpected error from json5 decoder: %s", err)
-				return nil
-			}
-			if diff := pretty.Compare(j5d, es5d); diff != "" {
-				t.Errorf("data is not equal\n%s", diff)
 				return nil
 			}
 		case ".js":
 			if _, err := parseJSON(); err == nil {
 				t.Errorf("expected JSON parsing to fail")
-				return nil
-			}
-			if _, err := parseES5(); err != nil {
-				t.Errorf("unexected error from ES5 decoder: %s", err)
 				return nil
 			}
 			if _, err := parseJSON5(); err == nil {
